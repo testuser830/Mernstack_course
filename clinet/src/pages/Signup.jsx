@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Input from '../components/Input';
 
@@ -8,14 +8,36 @@ function Signup() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
     if (!name || !email || !password) {
       setMessage('Please fill all fields.');
       return;
     }
-    setMessage(`Account created for ${name}`);
+
+    setLoading(true);
+    setMessage('');
+    try {
+      const res = await fetch('http://localhost:5000/api/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.message || 'Signup failed');
+        return;
+      }
+      setMessage(`Account created for ${data.user.name}! Redirecting to login...`);
+      setTimeout(() => navigate('/login'), 800);
+    } catch {
+      setMessage('Could not reach backend server.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -43,7 +65,7 @@ function Signup() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Min 6 characters"
           />
-          <Button type="submit" label="Sign Up" />
+          <Button type="submit" label={loading ? 'Creating...' : 'Sign Up'} disabled={loading} />
         </form>
         {message && <p className="mt-3 text-sm text-purple-700 font-medium">{message}</p>}
         <p className="mt-5 text-sm text-gray-500 text-center">

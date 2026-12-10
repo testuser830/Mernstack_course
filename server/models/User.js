@@ -20,6 +20,38 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Password is required'],
       minlength: 6,
     },
+    bio: {
+      type: String,
+      maxlength: 300,
+      default: '',
+    },
+    age: {
+      type: Number,
+      min: 13,
+      max: 100,
+    },
+    gender: {
+      type: String,
+      enum: ['Male', 'Female', 'Other', ''],
+      default: '',
+    },
+    interests: [{ type: String, trim: true }],
+    avatarUrl: {
+      type: String,
+      default: '',
+    },
+    phone: {
+      type: String,
+      default: '',
+    },
+    showEmail: {
+      type: Boolean,
+      default: false,
+    },
+    showPhone: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

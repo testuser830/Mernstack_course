@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../api/axios';
 import Button from '../components/Button';
 import Input from '../components/Input';
 
@@ -25,19 +26,40 @@ function Profile() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+  const loadProfile = async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const { data } = await api.get('/users/profile');
+      const { user } = data;
+      setEmail(user.email || '');
+      setAvatarUrl(user.avatarUrl || '');
+      setForm({
+        name: user.name || '',
+        bio: user.bio || '',
+        age: user.age ? String(user.age) : '',
+        gender: user.gender || '',
+        interests: (user.interests || []).join(', '),
+        phone: user.phone || '',
+        showEmail: Boolean(user.showEmail),
+        showPhone: Boolean(user.showPhone),
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to load profile.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetch('http://localhost:5000/api/users/profile', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || 'Session expired');
-        return data;
-      })
-      .then(({ user }) => {
+  useEffect(() => {
+    if (!hasToken) return;
+    let active = true;
+
+    api
+      .get('/users/profile')
+      .then(({ data }) => {
+        if (!active) return;
+        const { user } = data;
         setEmail(user.email || '');
         setAvatarUrl(user.avatarUrl || '');
         setForm({
@@ -51,9 +73,17 @@ function Profile() {
           showPhone: Boolean(user.showPhone),
         });
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((err) => {
+        if (active) setError(err.response?.data?.message || 'Unable to load profile.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [hasToken]);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -73,20 +103,11 @@ function Profile() {
       Object.entries(form).forEach(([k, v]) => data.append(k, v));
       if (photoFile) data.append('avatar', photoFile);
 
-      const res = await fetch('http://localhost:5000/api/users/profile', {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        body: data,
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.message || 'Could not update profile');
-        return;
-      }
-      setAvatarUrl(json.user.avatarUrl || avatarUrl);
+      const { data: resData } = await api.put('/users/profile', data);
+      setAvatarUrl(resData.user.avatarUrl || avatarUrl);
       setMsg('Profile updated successfully!');
-    } catch {
-      setError('Could not connect to backend server.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not update profile.');
     } finally {
       setSaving(false);
     }
@@ -98,10 +119,15 @@ function Profile() {
   };
 
   if (loading) {
-    return <p className="text-center mt-16 text-gray-500">Loading profile...</p>;
+    return (
+      <div className="flex flex-col items-center mt-24">
+        <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+        <p className="mt-3 text-sm text-gray-600 font-medium">Loading profile...</p>
+      </div>
+    );
   }
 
-  if (!localStorage.getItem('token')) {
+  if (!hasToken) {
     return (
       <main className="max-w-md mx-auto mt-16 px-4 text-center">
         <div className="p-8 bg-white rounded-2xl shadow-sm border border-gray-200">
@@ -117,6 +143,21 @@ function Profile() {
           </Link>
         </div>
       </main>
+    );
+  }
+
+  if (error && !email) {
+    return (
+      <div className="max-w-md mx-auto mt-16 p-6 bg-red-50 border border-red-200 rounded-2xl text-center">
+        <p className="text-red-700 font-semibold text-sm">{error}</p>
+        <button
+          type="button"
+          onClick={loadProfile}
+          className="mt-4 px-5 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition cursor-pointer"
+        >
+          Try Again
+        </button>
+      </div>
     );
   }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../api/axios';
 import Button from '../components/Button';
 import Input from '../components/Input';
 
@@ -8,33 +9,27 @@ function Signup() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSignup = async (e) => {
     e.preventDefault();
     if (!name || !email || !password) {
-      setMessage('Please fill all fields.');
+      setError('Please fill all fields.');
+      setMessage('');
       return;
     }
 
     setLoading(true);
+    setError('');
     setMessage('');
     try {
-      const res = await fetch('http://localhost:5000/api/users/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setMessage(data.message || 'Signup failed');
-        return;
-      }
+      const { data } = await api.post('/users/register', { name, email, password });
       setMessage(`Account created for ${data.user.name}! Redirecting to login...`);
       setTimeout(() => navigate('/login'), 800);
-    } catch {
-      setMessage('Could not reach backend server.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not reach backend server.');
     } finally {
       setLoading(false);
     }
@@ -67,6 +62,7 @@ function Signup() {
           />
           <Button type="submit" label={loading ? 'Creating...' : 'Sign Up'} disabled={loading} />
         </form>
+        {error && <p className="mt-3 text-sm text-red-600 font-medium">{error}</p>}
         {message && <p className="mt-3 text-sm text-purple-700 font-medium">{message}</p>}
         <p className="mt-5 text-sm text-gray-500 text-center">
           Already registered?{' '}

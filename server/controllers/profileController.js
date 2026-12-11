@@ -36,13 +36,12 @@ const updateProfile = async (req, res, next) => {
     }
 
     if (req.file) {
-      if (!process.env.CLOUD_NAME || !process.env.CLOUD_API_KEY || !process.env.CLOUD_API_SECRET) {
-        return res.status(400).json({
-          success: false,
-          message: 'Set CLOUD_NAME, CLOUD_API_KEY, and CLOUD_API_SECRET in server/.env to upload images.',
-        });
+      if (process.env.CLOUD_NAME && process.env.CLOUD_API_KEY && process.env.CLOUD_API_SECRET) {
+        updates.avatarUrl = await uploadToCloudinary(req.file.buffer);
+      } else {
+        // Local demo fallback when Cloudinary keys are not yet configured in .env
+        updates.avatarUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
       }
-      updates.avatarUrl = await uploadToCloudinary(req.file.buffer);
     }
 
     const updated = await User.findByIdAndUpdate(

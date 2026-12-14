@@ -1,14 +1,14 @@
-# Mernstack_course
+# Mernstack_course (Module 4)
 
-Full-stack MERN Stack course demo workspace containing:
+Full-stack MERN Stack workspace up to Module 4:
 
 - `clinet/` — React + Vite + React Router + TailwindCSS frontend (`Navbar`, `Home`, `Login`, `Signup`, reusable `Input` & `Button`)
-- `server/` — Node.js + Express + MongoDB/Mongoose + Joi + Bcrypt + JWT authentication REST API (`/api/hello`, `/api/users/register`, `/api/users/login`, `/api/users/profile`, CRUD)
+- `server/` — Node.js + Express + MongoDB/Mongoose + dotenv + Joi validation REST API (`/api/hello`, `/api/users/register`, `/api/users/login`, CRUD)
 
 ## Run Locally
 
 ### Backend (`server/`)
-1. Copy `server/.env.example` to `server/.env` and update `MONGO_URI` & `JWT_SECRET`.
+1. Copy `server/.env.example` to `server/.env` and set `MONGO_URI`.
 2. Install & start:
    ```bash
    cd server

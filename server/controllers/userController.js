@@ -1,9 +1,7 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { registerSchema, loginSchema } = require('../validators/userValidator');
 
-// CREATE — POST /api/users/register (Encrypt password with bcrypt)
+// CREATE — POST /api/users/register
 const registerUser = async (req, res, next) => {
   try {
     const { error } = registerSchema.validate(req.body || {});
@@ -23,18 +21,11 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const user = await User.create({
-      name,
-      email,
-      password: hashedPassword,
-    });
+    const user = await User.create({ name, email, password });
 
     res.status(201).json({
       success: true,
-      message: 'User registered securely in MongoDB',
+      message: 'User saved to MongoDB',
       user: {
         id: user._id,
         name: user.name,
@@ -47,7 +38,7 @@ const registerUser = async (req, res, next) => {
   }
 };
 
-// LOGIN — POST /api/users/login (Compare bcrypt hash & issue JWT)
+// LOGIN — POST /api/users/login
 const loginUser = async (req, res, next) => {
   try {
     const { error } = loginSchema.validate(req.body || {});
@@ -60,50 +51,22 @@ const loginUser = async (req, res, next) => {
 
     const { email, password } = req.body;
     const user = await User.findOne({ email });
-    if (!user) {
+    if (!user || user.password !== password) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password',
+        message: 'Invalid credentials',
       });
     }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password',
-      });
-    }
-
-    const token = jwt.sign(
-      { id: user._id, role: 'user' },
-      process.env.JWT_SECRET,
-      { expiresIn: '1d' }
-    );
 
     res.status(200).json({
       success: true,
       message: 'Login successful',
-      token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
       },
     });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// PROTECTED — GET /api/users/profile (Requires valid Bearer JWT)
-const getProfile = async (req, res, next) => {
-  try {
-    const user = await User.findById(req.user.id).select('-password');
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-    res.status(200).json({ success: true, user });
   } catch (err) {
     next(err);
   }
@@ -162,7 +125,6 @@ const deleteUser = async (req, res, next) => {
 module.exports = {
   registerUser,
   loginUser,
-  getProfile,
   getAllUsers,
   updateUser,
   deleteUser,

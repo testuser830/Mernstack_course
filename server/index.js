@@ -21,11 +21,23 @@ const PORT = process.env.PORT || 5000;
 const io = initSocket(server);
 app.set('io', io);
 
-app.use(cors());
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: Math.round(process.uptime()),
+    environment: process.env.NODE_ENV || 'development',
+  });
 });
 
 app.get('/api/hello', (req, res) => {

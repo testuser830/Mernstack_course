@@ -80,6 +80,18 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    isPremium: {
+      type: Boolean,
+      default: false,
+    },
+    plan: {
+      type: String,
+      enum: ['free', 'plus', 'gold'],
+      default: 'free',
+    },
+    premiumUntil: {
+      type: Date,
+    },
   },
   { timestamps: true }
 );

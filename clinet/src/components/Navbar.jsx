@@ -40,6 +40,9 @@ function Navbar() {
           <NavLink to="/admin" className={navLinkClass}>
             Admin
           </NavLink>
+          <NavLink to="/pricing" className={navLinkClass}>
+            Pricing
+          </NavLink>
           <NavLink to="/profile" className={navLinkClass}>
             Profile
           </NavLink>
@@ -99,6 +102,9 @@ function Navbar() {
           </NavLink>
           <NavLink to="/admin" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Admin
+          </NavLink>
+          <NavLink to="/pricing" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
+            Pricing
           </NavLink>
           <NavLink to="/profile" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Profile

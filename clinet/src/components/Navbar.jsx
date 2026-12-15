@@ -30,6 +30,9 @@ function Navbar() {
           <NavLink to="/discover" className={navLinkClass}>
             Discover
           </NavLink>
+          <NavLink to="/matches" className={navLinkClass}>
+            Matches
+          </NavLink>
           <NavLink to="/profile" className={navLinkClass}>
             Profile
           </NavLink>
@@ -79,6 +82,9 @@ function Navbar() {
           </NavLink>
           <NavLink to="/discover" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Discover
+          </NavLink>
+          <NavLink to="/matches" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
+            Matches
           </NavLink>
           <NavLink to="/profile" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Profile

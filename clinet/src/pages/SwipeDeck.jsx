@@ -5,6 +5,7 @@ import {
   sendSwipeAction,
   undoSwipeAction,
 } from '../api/discoveryService';
+import MatchModal from '../components/MatchModal';
 import SwipeCard from '../components/SwipeCard';
 
 function SwipeDeck() {
@@ -14,6 +15,7 @@ function SwipeDeck() {
   const [loading, setLoading] = useState(hasToken);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState('');
+  const [matchedUser, setMatchedUser] = useState(null);
 
   const loadProfiles = async () => {
     try {
@@ -59,7 +61,10 @@ function SwipeDeck() {
     );
 
     try {
-      await sendSwipeAction(targetUserId, direction);
+      const res = await sendSwipeAction(targetUserId, direction);
+      if (res.isMatch && res.matchedUser) {
+        setMatchedUser(res.matchedUser);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to record swipe.');
     }
@@ -177,6 +182,7 @@ function SwipeDeck() {
       </div>
 
       {feedback && <p className="mt-4 text-xs font-medium text-purple-700">{feedback}</p>}
+      <MatchModal matchedUser={matchedUser} onClose={() => setMatchedUser(null)} />
     </main>
   );
 }

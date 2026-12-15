@@ -16,11 +16,19 @@ const {
 } = require('../controllers/profileController');
 const { getDiscoveryFeed } = require('../controllers/swipeController');
 const { getActivityStats } = require('../controllers/matchController');
+const {
+  searchUsers,
+  getPreferences,
+  savePreferences,
+} = require('../controllers/searchController');
 
 router.get('/', getAllUsers);
 router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.get('/feed', authMiddleware, getDiscoveryFeed);
+router.get('/search', authMiddleware, searchUsers);
+router.get('/preferences', authMiddleware, getPreferences);
+router.put('/preferences', authMiddleware, savePreferences);
 router.get('/stats', authMiddleware, getActivityStats);
 router.get('/profile', authMiddleware, getProfile);
 router.put('/profile', authMiddleware, upload.single('avatar'), updateProfile);

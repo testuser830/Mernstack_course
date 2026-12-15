@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Matches from './pages/Matches';
 import Profile from './pages/Profile';
+import SearchUsers from './pages/SearchUsers';
 import Signup from './pages/Signup';
 import SwipeDeck from './pages/SwipeDeck';
 
@@ -15,6 +16,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/discover" element={<SwipeDeck />} />
+        <Route path="/search" element={<SearchUsers />} />
         <Route path="/matches" element={<Matches />} />
         <Route path="/chat/:matchId" element={<Chat />} />
         <Route path="/profile" element={<Profile />} />

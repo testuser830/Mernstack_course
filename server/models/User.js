@@ -54,8 +54,22 @@ const userSchema = new mongoose.Schema(
     },
     likedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     dislikedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    city: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    preferences: {
+      city: { type: String, default: '' },
+      gender: { type: String, default: '' },
+      minAge: { type: Number },
+      maxAge: { type: Number },
+      interests: [{ type: String }],
+    },
   },
   { timestamps: true }
 );
+
+userSchema.index({ city: 1, gender: 1, age: 1 });
 
 module.exports = mongoose.model('User', userSchema);

@@ -146,13 +146,22 @@ function Matches() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleUnmatch(m.matchId)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition cursor-pointer shrink-0"
-              >
-                Unmatch
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  to={`/chat/${m.matchId}`}
+                  state={{ partner: m.user }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800 transition"
+                >
+                  Chat
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleUnmatch(m.matchId)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition cursor-pointer"
+                >
+                  Unmatch
+                </button>
+              </div>
             </div>
           ))}
         </div>

@@ -71,6 +71,15 @@ const userSchema = new mongoose.Schema(
       toastMessages: { type: Boolean, default: true },
       pushAlerts: { type: Boolean, default: false },
     },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    isBlocked: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

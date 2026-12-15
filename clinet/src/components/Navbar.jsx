@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import NotificationBell from './NotificationBell';
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,6 +49,7 @@ function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-3">
+          <NotificationBell />
           <Link
             to="/login"
             className="text-sm font-medium text-gray-700 hover:text-purple-700 transition px-3 py-2"

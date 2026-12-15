@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const Match = require('../models/Match');
+const { notifyMatchEvent } = require('./notificationController');
 
 // POST /api/swipes/like/:targetId
 const likeUser = async (req, res, next) => {
@@ -11,7 +12,11 @@ const likeUser = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Cannot like yourself' });
     }
 
-    const target = await User.findById(targetId).select('name avatarUrl likedUsers');
+    const [target, currentUser] = await Promise.all([
+      User.findById(targetId).select('name email avatarUrl likedUsers notificationPrefs'),
+      User.findById(myId).select('name email notificationPrefs'),
+    ]);
+
     if (!target) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
@@ -25,6 +30,9 @@ const likeUser = async (req, res, next) => {
       match = await Match.findOne({ users: { $all: [myId, targetId] } });
       if (!match) {
         match = await Match.create({ users: [myId, targetId] });
+        if (currentUser) {
+          notifyMatchEvent(req.app.get('io'), currentUser, target);
+        }
       }
     }
 
@@ -60,11 +68,15 @@ const getMatches = async (req, res, next) => {
       .populate('users', 'name bio age avatarUrl')
       .sort({ createdAt: -1 });
 
-    const formatted = matches.map((m) => ({
-      matchId: m._id,
-      matchedAt: m.matchedAt,
-      partner: m.users.find((u) => u._id.toString() !== req.user.id),
-    }));
+    const formatted = matches.map((m) => {
+      const partner = m.users.find((u) => u._id.toString() !== req.user.id);
+      return {
+        matchId: m._id,
+        matchedAt: m.matchedAt,
+        user: partner,
+        partner,
+      };
+    });
 
     res.status(200).json({ success: true, matches: formatted });
   } catch (err) {

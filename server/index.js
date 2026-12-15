@@ -8,6 +8,7 @@ const userRoutes = require('./routes/userRoutes');
 const swipeRoutes = require('./routes/swipeRoutes');
 const matchRoutes = require('./routes/matchRoutes');
 const messageRoutes = require('./routes/messageRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 connectDB();
@@ -36,6 +37,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/swipes', swipeRoutes);
 app.use('/api/matches', matchRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

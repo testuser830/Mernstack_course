@@ -66,6 +66,11 @@ const userSchema = new mongoose.Schema(
       maxAge: { type: Number },
       interests: [{ type: String }],
     },
+    notificationPrefs: {
+      emailMatches: { type: Boolean, default: true },
+      toastMessages: { type: Boolean, default: true },
+      pushAlerts: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );

@@ -60,11 +60,15 @@ const getMatches = async (req, res, next) => {
       .populate('users', 'name bio age avatarUrl')
       .sort({ createdAt: -1 });
 
-    const formatted = matches.map((m) => ({
-      matchId: m._id,
-      matchedAt: m.matchedAt,
-      partner: m.users.find((u) => u._id.toString() !== req.user.id),
-    }));
+    const formatted = matches.map((m) => {
+      const partner = m.users.find((u) => u._id.toString() !== req.user.id);
+      return {
+        matchId: m._id,
+        matchedAt: m.matchedAt,
+        user: partner,
+        partner,
+      };
+    });
 
     res.status(200).json({ success: true, matches: formatted });
   } catch (err) {

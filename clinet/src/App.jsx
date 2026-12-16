@@ -16,6 +16,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/discover" element={<SwipeDeck />} />
         <Route path="/matches" element={<Matches />} />
+        <Route path="/chat" element={<Chat />} />
         <Route path="/chat/:matchId" element={<Chat />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={<Login />} />

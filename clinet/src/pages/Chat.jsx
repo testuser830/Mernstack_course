@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import api from '../api/axios';
+import { fetchMatches } from '../api/discoveryService';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
@@ -18,10 +19,13 @@ function getCurrentUserId() {
 
 function Chat() {
   const { matchId } = useParams();
+  const navigate = useNavigate();
   const { state } = useLocation();
   const token = localStorage.getItem('token');
   const myId = useMemo(() => getCurrentUserId(), []);
 
+  const [matchList, setMatchList] = useState([]);
+  const [matchesLoaded, setMatchesLoaded] = useState(false);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
   const [partnerName, setPartnerName] = useState(state?.partner?.name || 'Matched User');
@@ -34,6 +38,32 @@ function Chat() {
   const typingTimerRef = useRef(null);
 
   useEffect(() => {
+    if (!token) return;
+    let active = true;
+
+    fetchMatches()
+      .then((list) => {
+        if (!active) return;
+        setMatchList(list);
+        setMatchesLoaded(true);
+        if (!matchId && list.length > 0) {
+          const first = list[0];
+          navigate(`/chat/${first.matchId}`, {
+            replace: true,
+            state: { partner: first.user || first.partner },
+          });
+        }
+      })
+      .catch(() => {
+        if (active) setMatchesLoaded(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token, matchId, navigate]);
+
+  useEffect(() => {
     if (!token || !matchId) return;
     let active = true;
 
@@ -42,7 +72,9 @@ function Chat() {
       .then(({ data }) => {
         if (!active) return;
         setMessages(data.messages || []);
-        if (!state?.partner?.name && data.partnerId) {
+        if (state?.partner?.name) {
+          setPartnerName(state.partner.name);
+        } else if (data.partnerId) {
           return api.get(`/users/public/${data.partnerId}`).then((res) => {
             if (active && res.data?.user?.name) {
               setPartnerName(res.data.user.name);
@@ -88,7 +120,7 @@ function Chat() {
 
   const handleInputChange = (e) => {
     setText(e.target.value);
-    if (!socketRef.current) return;
+    if (!socketRef.current || !matchId) return;
 
     socketRef.current.emit('typing', { matchId });
     clearTimeout(typingTimerRef.current);
@@ -99,7 +131,7 @@ function Chat() {
 
   const handleSend = (e) => {
     e.preventDefault();
-    if (!text.trim() || !socketRef.current) return;
+    if (!text.trim() || !socketRef.current || !matchId) return;
 
     socketRef.current.emit('sendMessage', {
       matchId,
@@ -126,9 +158,65 @@ function Chat() {
     );
   }
 
+  if (!matchId) {
+    return (
+      <main className="max-w-md mx-auto mt-16 px-4 text-center">
+        <div className="p-8 bg-white rounded-2xl shadow-sm border border-gray-200">
+          <h1 className="text-xl font-bold text-gray-900">
+            {matchesLoaded ? 'No Active Chats Yet' : 'Opening Chat...'}
+          </h1>
+          <p className="text-sm text-gray-500 mt-2">
+            {matchesLoaded
+              ? 'Match with someone in Discover first, then open Chat!'
+              : 'Loading your matched conversations...'}
+          </p>
+          {matchesLoaded && (
+            <div className="mt-5 flex justify-center gap-3">
+              <Link
+                to="/discover"
+                className="px-4 py-2 rounded-lg bg-purple-700 text-white text-sm font-semibold"
+              >
+                Go to Discover
+              </Link>
+              <Link
+                to="/matches"
+                className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold"
+              >
+                View Matches
+              </Link>
+            </div>
+          )}
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="max-w-2xl mx-auto px-4 py-6">
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col h-[540px] overflow-hidden">
+      {matchList.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-2">
+          {matchList.map((m) => {
+            const p = m.user || m.partner;
+            const active = m.matchId === matchId;
+            return (
+              <Link
+                key={m.matchId}
+                to={`/chat/${m.matchId}`}
+                state={{ partner: p }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
+                  active
+                    ? 'bg-purple-700 text-white border-purple-700'
+                    : 'bg-white text-gray-700 border-gray-200 hover:border-purple-300'
+                }`}
+              >
+                {p?.name || 'User'}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col h-[520px] overflow-hidden">
         <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-purple-50/60">
           <div>
             <h1 className="font-bold text-gray-900">{partnerName}</h1>

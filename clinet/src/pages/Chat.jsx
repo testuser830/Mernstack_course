@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import api from '../api/axios';
 import { fetchMatches } from '../api/discoveryService';
+import { useUnread } from '../context/unreadContext';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
@@ -22,6 +23,7 @@ function Chat() {
   const { state } = useLocation();
   const token = localStorage.getItem('token');
   const myId = useMemo(() => getCurrentUserId(), []);
+  const { unreadByMatch, markMatchRead } = useUnread();
 
   const [matchList, setMatchList] = useState([]);
   const [matchesLoaded, setMatchesLoaded] = useState(false);
@@ -75,6 +77,7 @@ function Chat() {
         setError(null);
         setIsTyping(false);
         setMessages(data.messages || []);
+        markMatchRead(matchId);
         if (data.partnerId) {
           return api.get(`/users/public/${data.partnerId}`).then((res) => {
             if (active && res.data?.user) {
@@ -104,6 +107,9 @@ function Chat() {
     socket.on('receiveMessage', (msg) => {
       setMessages((prev) => [...prev, msg]);
       setIsTyping(false);
+      if (msg?.senderId !== myId) {
+        markMatchRead(matchId);
+      }
     });
 
     socket.on('userTyping', () => {
@@ -128,7 +134,7 @@ function Chat() {
       clearTimeout(remoteTypingReset);
       socket.disconnect();
     };
-  }, [matchId, token, myId]);
+  }, [matchId, token, myId, markMatchRead]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -136,7 +142,7 @@ function Chat() {
 
   const handleInputChange = (e) => {
     setText(e.target.value);
-    if (!socketRef.current || !matchId) return;
+    if (!socketRef.current || !matchId) return; 
 
     socketRef.current.emit('typing', { matchId });
     clearTimeout(typingTimerRef.current);
@@ -248,6 +254,11 @@ function Chat() {
                         {p?.bio || 'Click to open chat'}
                       </p>
                     </div>
+                    {(unreadByMatch[m.matchId] || 0) > 0 && (
+                      <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-600 text-white shrink-0">
+                        {unreadByMatch[m.matchId]}
+                      </span>
+                    )}
                   </Link>
                 );
               })

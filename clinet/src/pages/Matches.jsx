@@ -5,9 +5,11 @@ import {
   fetchMatches,
   removeMatchApi,
 } from '../api/discoveryService';
+import { useUnread } from '../context/unreadContext';
 
 function Matches() {
   const hasToken = Boolean(localStorage.getItem('token'));
+  const { unreadByMatch } = useUnread();
   const [matches, setMatches] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(hasToken);
@@ -152,9 +154,14 @@ function Matches() {
                 <Link
                   to={`/chat/${m.matchId}`}
                   state={{ partner }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800 transition"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800 transition inline-flex items-center gap-1.5"
                 >
-                  Chat
+                  <span>Chat</span>
+                  {(unreadByMatch[m.matchId] || 0) > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-500 text-white leading-none">
+                      {unreadByMatch[m.matchId]}
+                    </span>
+                  )}
                 </Link>
                 <button
                   type="button"

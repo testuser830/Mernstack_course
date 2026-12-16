@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useUnread } from '../context/unreadContext';
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { totalUnread } = useUnread();
 
   const navLinkClass = ({ isActive }) =>
     `px-3 py-2 rounded-lg text-sm font-medium transition ${
@@ -34,7 +36,14 @@ function Navbar() {
             Matches
           </NavLink>
           <NavLink to="/chat" className={navLinkClass}>
-            Chat
+            <span className="inline-flex items-center gap-1.5">
+              Chat
+              {totalUnread > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-600 text-white leading-none">
+                  {totalUnread}
+                </span>
+              )}
+            </span>
           </NavLink>
           <NavLink to="/profile" className={navLinkClass}>
             Profile
@@ -90,7 +99,14 @@ function Navbar() {
             Matches
           </NavLink>
           <NavLink to="/chat" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
-            Chat
+            <span className="inline-flex items-center gap-1.5">
+              Chat
+              {totalUnread > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-600 text-white leading-none">
+                  {totalUnread}
+                </span>
+              )}
+            </span>
           </NavLink>
           <NavLink to="/profile" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Profile

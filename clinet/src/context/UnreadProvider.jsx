@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import api from '../api/axios';
 import { UnreadContext } from './unreadContext';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
-function getCurrentUserId() {
+function getCurrentUserId(token) {
   try {
-    const token = localStorage.getItem('token');
     if (!token) return null;
     const payload = JSON.parse(atob(token.split('.')[1]));
     return payload.id || null;
@@ -18,8 +17,21 @@ function getCurrentUserId() {
 }
 
 export function UnreadProvider({ children }) {
-  const token = localStorage.getItem('token');
-  const myId = getCurrentUserId();
+  // Subscribe to route changes so UnreadProvider stays synced after SPA login/navigation
+  useLocation();
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const myId = getCurrentUserId(token);
+
+  useEffect(() => {
+    const syncAuth = () => setToken(localStorage.getItem('token'));
+    window.addEventListener('auth-changed', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    syncAuth();
+    return () => {
+      window.removeEventListener('auth-changed', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  });
 
   const [unreadByMatch, setUnreadByMatch] = useState({});
   const [toastAlert, setToastAlert] = useState(null);
@@ -28,17 +40,22 @@ export function UnreadProvider({ children }) {
     if (!token || !myId) return;
     let active = true;
 
-    api
-      .get('/messages/unread/counts')
-      .then(({ data }) => {
-        if (active) setUnreadByMatch(data.unreadByMatch || {});
-      })
-      .catch(() => {});
+    const loadCounts = () => {
+      api
+        .get('/messages/unread/counts')
+        .then(({ data }) => {
+          if (active) setUnreadByMatch(data.unreadByMatch || {});
+        })
+        .catch(() => {});
+    };
+
+    loadCounts();
 
     const socket = io(SOCKET_URL, { auth: { token } });
 
     const joinUser = () => {
       socket.emit('joinUserRoom', myId);
+      loadCounts();
     };
     socket.on('connect', joinUser);
     if (socket.connected) joinUser();
@@ -90,13 +107,20 @@ export function UnreadProvider({ children }) {
   }, []);
 
   const totalUnread = useMemo(
-    () => Object.values(unreadByMatch).reduce((sum, count) => sum + count, 0),
-    [unreadByMatch]
+    () =>
+      token
+        ? Object.values(unreadByMatch).reduce((sum, count) => sum + count, 0)
+        : 0,
+    [token, unreadByMatch]
   );
 
   const value = useMemo(
-    () => ({ totalUnread, unreadByMatch, markMatchRead }),
-    [totalUnread, unreadByMatch, markMatchRead]
+    () => ({
+      totalUnread,
+      unreadByMatch: token ? unreadByMatch : {},
+      markMatchRead,
+    }),
+    [token, totalUnread, unreadByMatch, markMatchRead]
   );
 
   return (

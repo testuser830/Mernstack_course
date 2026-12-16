@@ -93,14 +93,28 @@ function Chat() {
     const socket = io(SOCKET_URL, { auth: { token } });
     socketRef.current = socket;
 
-    socket.emit('joinRoom', matchId);
+    const joinActiveRoom = () => {
+      socket.emit('joinRoom', matchId);
+    };
+    socket.on('connect', joinActiveRoom);
+    if (socket.connected) joinActiveRoom();
+
+    let remoteTypingReset = null;
 
     socket.on('receiveMessage', (msg) => {
       setMessages((prev) => [...prev, msg]);
+      setIsTyping(false);
     });
 
-    socket.on('userTyping', () => setIsTyping(true));
-    socket.on('userStoppedTyping', () => setIsTyping(false));
+    socket.on('userTyping', () => {
+      setIsTyping(true);
+      clearTimeout(remoteTypingReset);
+      remoteTypingReset = setTimeout(() => setIsTyping(false), 3000);
+    });
+    socket.on('userStoppedTyping', () => {
+      clearTimeout(remoteTypingReset);
+      setIsTyping(false);
+    });
     socket.on('newMessageAlert', (payload) => {
       if (payload?.senderId !== myId) {
         setAlertText('New message received');
@@ -111,6 +125,7 @@ function Chat() {
     return () => {
       active = false;
       clearTimeout(typingTimerRef.current);
+      clearTimeout(remoteTypingReset);
       socket.disconnect();
     };
   }, [matchId, token, myId]);
@@ -127,7 +142,7 @@ function Chat() {
     clearTimeout(typingTimerRef.current);
     typingTimerRef.current = setTimeout(() => {
       socketRef.current?.emit('stopTyping', { matchId });
-    }, 1000);
+    }, 2200);
   };
 
   const handleSend = (e) => {
@@ -280,8 +295,14 @@ function Chat() {
                   </div>
                   <div className="min-w-0">
                     <h2 className="font-bold text-gray-900 truncate">{partnerName}</h2>
-                    <p className="text-xs text-purple-700 h-4">
-                      {isTyping ? 'typing...' : alertText || 'Live Socket.io room connected'}
+                    <p
+                      className={`text-xs h-4 font-medium ${
+                        isTyping ? 'text-green-600 animate-pulse' : 'text-purple-700'
+                      }`}
+                    >
+                      {isTyping
+                        ? `${partnerName} is typing...`
+                        : alertText || 'Live Socket.io room connected'}
                     </p>
                   </div>
                 </div>
@@ -336,6 +357,18 @@ function Chat() {
                       </div>
                     );
                   })
+                )}
+                {isTyping && (
+                  <div className="flex justify-start">
+                    <div className="px-4 py-2.5 rounded-2xl rounded-bl-xs bg-white border border-purple-200 text-xs text-purple-700 font-medium flex items-center gap-1.5 shadow-xs">
+                      <span>{partnerName} is typing</span>
+                      <span className="inline-flex gap-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce [animation-delay:150ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce [animation-delay:300ms]" />
+                      </span>
+                    </div>
+                  </div>
                 )}
                 <div ref={bottomRef} />
               </div>

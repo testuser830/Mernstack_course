@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import { UnreadProvider } from './context/UnreadProvider';
 import Chat from './pages/Chat';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -12,17 +13,20 @@ import SwipeDeck from './pages/SwipeDeck';
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/discover" element={<SwipeDeck />} />
-        <Route path="/search" element={<SearchUsers />} />
-        <Route path="/matches" element={<Matches />} />
-        <Route path="/chat/:matchId" element={<Chat />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-      </Routes>
+      <UnreadProvider>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/discover" element={<SwipeDeck />} />
+          <Route path="/search" element={<SearchUsers />} />
+          <Route path="/matches" element={<Matches />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/chat/:matchId" element={<Chat />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+        </Routes>
+      </UnreadProvider>
     </BrowserRouter>
   );
 }

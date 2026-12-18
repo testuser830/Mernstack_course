@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import { UnreadProvider } from './context/UnreadProvider';
 import AdminDashboard from './pages/AdminDashboard';
@@ -18,22 +19,27 @@ function App() {
   return (
     <BrowserRouter>
       <UnreadProvider>
-        <Navbar />
-        <ToastContainer position="top-right" autoClose={3000} />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/discover" element={<SwipeDeck />} />
-          <Route path="/search" element={<SearchUsers />} />
-          <Route path="/matches" element={<Matches />} />
-          <Route path="/chat" element={<Chat />} />
-          <Route path="/chat/:matchId" element={<Chat />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/login" element={<AdminDashboard />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-        </Routes>
+        <div className="min-h-screen flex flex-col bg-white">
+          <Navbar />
+          <ToastContainer position="top-right" autoClose={3000} />
+          <div className="flex-1">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/discover" element={<SwipeDeck />} />
+              <Route path="/search" element={<SearchUsers />} />
+              <Route path="/matches" element={<Matches />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/chat/:matchId" element={<Chat />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/login" element={<AdminDashboard />} />
+              <Route path="/pricing" element={<Pricing />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+            </Routes>
+          </div>
+          <Footer />
+        </div>
       </UnreadProvider>
     </BrowserRouter>
   );

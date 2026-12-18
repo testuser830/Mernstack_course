@@ -58,12 +58,6 @@ function Navbar() {
           <NavLink to="/profile" className={navLinkClass}>
             Profile
           </NavLink>
-          <NavLink to="/login" className={navLinkClass}>
-            Login
-          </NavLink>
-          <NavLink to="/signup" className={navLinkClass}>
-            Signup
-          </NavLink>
         </div>
 
         <div className="hidden md:flex items-center gap-3">

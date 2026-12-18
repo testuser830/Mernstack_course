@@ -26,6 +26,7 @@ function Login() {
     try {
       const { data } = await api.post('/users/login', { email, password });
       localStorage.setItem('token', data.token);
+      window.dispatchEvent(new Event('auth-changed'));
       setStatus(`Logged in as ${data.user.email}! Opening discovery...`);
       setTimeout(() => navigate('/discover'), 500);
     } catch (err) {

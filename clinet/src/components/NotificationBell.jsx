@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { toast } from 'react-toastify';
 import api from '../api/axios';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
-function getCurrentUserId() {
+function getCurrentUserId(token) {
   try {
-    const token = localStorage.getItem('token');
     if (!token) return null;
     const payload = JSON.parse(atob(token.split('.')[1]));
     return payload.id || null;
@@ -17,8 +16,8 @@ function getCurrentUserId() {
 }
 
 function NotificationBell() {
-  const token = localStorage.getItem('token');
-  const myId = useMemo(() => getCurrentUserId(), []);
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const myId = getCurrentUserId(token);
 
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
@@ -29,8 +28,23 @@ function NotificationBell() {
     pushAlerts: false,
   });
 
+  const prefsRef = useRef(prefs);
   useEffect(() => {
-    if (!token) return;
+    prefsRef.current = prefs;
+  }, [prefs]);
+
+  useEffect(() => {
+    const syncAuth = () => setToken(localStorage.getItem('token'));
+    window.addEventListener('auth-changed', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('auth-changed', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!token || !myId) return;
     let active = true;
 
     api
@@ -45,6 +59,10 @@ function NotificationBell() {
 
     const socket = io(SOCKET_URL, { auth: { token } });
 
+    const joinUser = () => socket.emit('joinUserRoom', myId);
+    socket.on('connect', joinUser);
+    if (socket.connected) joinUser();
+
     socket.on('newNotification', ({ userId, notification }) => {
       if (userId !== myId || !notification) return;
       setItems((prev) => [notification, ...prev]);
@@ -53,8 +71,10 @@ function NotificationBell() {
     });
 
     socket.on('newMessageAlert', (payload) => {
-      if (payload?.senderId !== myId) {
-        toast.info(`New chat message: ${payload?.text || ''}`);
+      if (!payload || payload.senderId === myId) return;
+      const inSameRoom = window.location.pathname === `/chat/${payload.matchId}`;
+      if (!inSameRoom && prefsRef.current.toastMessages) {
+        toast.info(`${payload.senderName || 'New message'}: ${payload.text || ''}`);
       }
     });
 

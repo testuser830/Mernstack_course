@@ -1,6 +1,8 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
+const Match = require('./models/Match');
 const Message = require('./models/Message');
+const User = require('./models/User');
 
 function initSocket(server) {
   const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
@@ -29,6 +31,15 @@ function initSocket(server) {
   });
 
   io.on('connection', (socket) => {
+    // Join personal user room so user receives unread alerts even outside active chat
+    if (socket.user?.id) {
+      socket.join(`user:${socket.user.id}`);
+    }
+
+    socket.on('joinUserRoom', (userId) => {
+      if (userId) socket.join(`user:${userId}`);
+    });
+
     socket.on('joinRoom', (matchId) => {
       if (matchId) socket.join(matchId);
     });
@@ -36,8 +47,14 @@ function initSocket(server) {
     socket.on('sendMessage', async ({ matchId, senderId, text }) => {
       try {
         if (!matchId || !text || !text.trim()) return;
-        const resolvedSender = socket.user?.id || senderId;
+        const resolvedSender = String(socket.user?.id || senderId || '');
         if (!resolvedSender) return;
+
+        // Ensure only matched users in this Match can message & notify each other
+        const match = await Match.findById(matchId);
+        if (!match) return;
+        const isMatched = match.users.some((id) => id.toString() === resolvedSender);
+        if (!isMatched) return;
 
         const msg = await Message.create({
           matchId,
@@ -46,11 +63,20 @@ function initSocket(server) {
         });
 
         io.to(matchId).emit('receiveMessage', msg);
-        socket.to(matchId).emit('newMessageAlert', {
-          matchId,
-          senderId: resolvedSender,
-          text: msg.text,
-        });
+
+        const recipientId = match.users.find(
+          (id) => id.toString() !== resolvedSender
+        );
+        if (recipientId) {
+          const sender = await User.findById(resolvedSender).select('name');
+          const alertPayload = {
+            matchId: String(matchId),
+            senderId: resolvedSender,
+            senderName: sender?.name || 'Matched User',
+            text: msg.text,
+          };
+          io.to(`user:${recipientId}`).emit('newMessageAlert', alertPayload);
+        }
       } catch (err) {
         console.error('Socket sendMessage error:', err.message);
       }

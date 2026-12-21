@@ -5,9 +5,11 @@ import {
   fetchMatches,
   removeMatchApi,
 } from '../api/discoveryService';
+import { useUnread } from '../context/unreadContext';
 
 function Matches() {
   const hasToken = Boolean(localStorage.getItem('token'));
+  const { unreadByMatch } = useUnread();
   const [matches, setMatches] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(hasToken);
@@ -119,29 +121,31 @@ function Matches() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {matches.map((m) => (
+          {matches.map((m) => {
+            const partner = m.user || m.partner;
+            return (
             <div
               key={m.matchId}
               className="flex items-center justify-between gap-4 p-4 bg-white border border-gray-200 rounded-xl shadow-xs"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center overflow-hidden shrink-0">
-                  {m.user?.avatarUrl ? (
+                  {partner?.avatarUrl ? (
                     <img
-                      src={m.user.avatarUrl}
-                      alt={m.user.name}
+                      src={partner.avatarUrl}
+                      alt={partner.name}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    m.user?.name?.[0]?.toUpperCase() || 'U'
+                    partner?.name?.[0]?.toUpperCase() || 'U'
                   )}
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-gray-900 truncate">
-                    {m.user?.name || 'User'}
+                    {partner?.name || 'User'}
                   </p>
                   <p className="text-xs text-gray-500 truncate">
-                    {m.user?.bio || 'Mutual match'}
+                    {partner?.bio || 'Mutual match'}
                   </p>
                 </div>
               </div>
@@ -149,10 +153,15 @@ function Matches() {
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   to={`/chat/${m.matchId}`}
-                  state={{ partner: m.user }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800 transition"
+                  state={{ partner }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800 transition inline-flex items-center gap-1.5"
                 >
-                  Chat
+                  <span>Chat</span>
+                  {(unreadByMatch[m.matchId] || 0) > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-500 text-white leading-none">
+                      {unreadByMatch[m.matchId]}
+                    </span>
+                  )}
                 </Link>
                 <button
                   type="button"
@@ -163,7 +172,8 @@ function Matches() {
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </main>

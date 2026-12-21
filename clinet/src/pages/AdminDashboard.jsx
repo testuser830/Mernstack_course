@@ -72,6 +72,7 @@ function AdminDashboard() {
         return;
       }
       localStorage.setItem('token', data.token);
+      window.dispatchEvent(new Event('auth-changed'));
       setRole('admin');
       await fetchAdminData();
     } catch (err) {

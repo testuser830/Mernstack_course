@@ -10,25 +10,29 @@ function Navbar() {
   const navLinkClass = ({ isActive }) =>
     `px-3.5 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
       isActive
-        ? 'bg-gradient-to-r from-pink-50 to-purple-100/80 text-purple-800 font-semibold shadow-2xs ring-1 ring-pink-200/70'
-        : 'text-slate-600 hover:text-purple-700 hover:bg-pink-50/70'
+        ? 'bg-[#EDE9FE] text-[#292338] font-semibold shadow-2xs'
+        : 'text-[#292338]/75 hover:text-[#292338] hover:bg-[#FCE7F3]/55'
     }`;
 
   return (
-    <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-pink-100/90 shadow-[0_4px_24px_-12px_rgba(168,85,247,0.18)]">
-      <nav className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-pink-500 to-purple-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shadow-pink-200 group-hover:scale-105 transition-transform duration-200">
-            M
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#FCE7F3] shadow-[0_6px_24px_-14px_rgba(139,92,246,0.2)]">
+      <nav className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        {/* Left: MERNApp Logo with Heart Symbol */}
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+          <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#D94691] to-[#8B5CF6] text-white flex items-center justify-center shadow-sm shadow-[#FCE7F3] group-hover:scale-105 transition-transform duration-200">
+            <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
           </span>
-          <span className="font-display font-bold text-lg text-slate-900 tracking-tight">
+          <span className="font-display font-bold text-xl text-[#292338] tracking-tight">
             MERN
-            <span className="bg-gradient-to-r from-rose-500 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#D94691] to-[#8B5CF6] bg-clip-text text-transparent">
               App
             </span>
           </span>
         </Link>
 
+        {/* Center: Navigation Links */}
         <div className="hidden md:flex items-center gap-1">
           <NavLink to="/" end className={navLinkClass}>
             Home
@@ -46,7 +50,7 @@ function Navbar() {
             <span className="inline-flex items-center gap-1.5">
               Chat
               {totalUnread > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-rose-500 to-pink-600 text-white leading-none shadow-2xs">
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-[#D94691] to-[#8B5CF6] text-white leading-none">
                   {totalUnread}
                 </span>
               )}
@@ -55,32 +59,34 @@ function Navbar() {
           <NavLink to="/pricing" className={navLinkClass}>
             Pricing
           </NavLink>
+        </div>
+
+        {/* Right: Notifications, Profile, Sign In / Get Started */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <NotificationBell />
           <NavLink to="/profile" className={navLinkClass}>
             Profile
           </NavLink>
-        </div>
-
-        <div className="hidden md:flex items-center gap-2.5">
-          <NotificationBell />
           <Link
             to="/login"
-            className="text-sm font-medium text-slate-700 hover:text-purple-700 hover:bg-pink-50/70 transition px-3.5 py-2 rounded-full"
+            className="text-sm font-semibold text-[#292338]/80 hover:text-[#D94691] hover:bg-[#FCE7F3]/50 transition px-3.5 py-2 rounded-full"
           >
-            Sign in
+            Sign In
           </Link>
           <Link
             to="/signup"
-            className="px-4.5 py-2 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 text-white text-sm font-semibold hover:from-rose-600 hover:to-purple-700 transition-all shadow-sm shadow-pink-200/80 hover:shadow-md hover:shadow-purple-200/70"
+            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D94691] to-[#8B5CF6] text-white text-sm font-semibold hover:opacity-95 transition-all shadow-sm shadow-[#D94691]/25 hover:shadow-md hover:-translate-y-0.5"
           >
             Get Started
           </Link>
         </div>
 
+        {/* Mobile Hamburger */}
         <button
           type="button"
           aria-label="Toggle menu"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="md:hidden p-2 rounded-xl text-purple-700 bg-pink-50/80 hover:bg-purple-100/70 border border-pink-100 transition cursor-pointer"
+          className="md:hidden p-2 rounded-xl text-[#292338] bg-[#EDE9FE]/70 hover:bg-[#FCE7F3] transition cursor-pointer"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {menuOpen ? (
@@ -93,7 +99,7 @@ function Navbar() {
       </nav>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-pink-100 bg-white/95 backdrop-blur-md px-4 py-3 space-y-1 shadow-lg shadow-pink-100/40">
+        <div className="md:hidden border-t border-[#FCE7F3] bg-white px-4 py-3 space-y-1 shadow-lg shadow-[#8B5CF6]/10">
           <NavLink to="/" end className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Home
           </NavLink>
@@ -110,7 +116,7 @@ function Navbar() {
             <span className="inline-flex items-center gap-1.5">
               Chat
               {totalUnread > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-rose-500 to-pink-600 text-white leading-none">
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-[#D94691] to-[#8B5CF6] text-white leading-none">
                   {totalUnread}
                 </span>
               )}
@@ -122,12 +128,22 @@ function Navbar() {
           <NavLink to="/profile" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
             Profile
           </NavLink>
-          <NavLink to="/login" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
-            Login
-          </NavLink>
-          <NavLink to="/signup" className={({ isActive }) => `block ${navLinkClass({ isActive })}`} onClick={() => setMenuOpen(false)}>
-            Signup
-          </NavLink>
+          <div className="pt-2 border-t border-[#FCE7F3] flex items-center gap-2">
+            <Link
+              to="/login"
+              onClick={() => setMenuOpen(false)}
+              className="flex-1 text-center py-2.5 rounded-full border border-[#EDE9FE] text-sm font-semibold text-[#292338]"
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/signup"
+              onClick={() => setMenuOpen(false)}
+              className="flex-1 text-center py-2.5 rounded-full bg-gradient-to-r from-[#D94691] to-[#8B5CF6] text-sm font-semibold text-white"
+            >
+              Get Started
+            </Link>
+          </div>
         </div>
       )}
     </header>
